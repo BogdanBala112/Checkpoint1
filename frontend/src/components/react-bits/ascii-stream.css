@@ -1,0 +1,10 @@
+.ascii-stream {
+  position: relative;
+  overflow: hidden;
+}
+
+.ascii-stream__content {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
