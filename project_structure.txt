@@ -1,0 +1,14 @@
+2. The "Black Box" in Critical Infrastructure & Healthcare
+The Central Question: Is it ethical to deploy a highly accurate "black-box" deep learning model in 
+high-stakes connected systems (e.g., power grids, medical diagnostics, autonomous transit) over a less accurate, explainable model?
+
+3-Person Split (Three Distinct Lenses):
+
+Speaker 1 (Utilitarian / Performance-First): Argues that saving more lives or preventing grid blackouts matters most; 
+refusing a 99% accurate model in favor of an 88% explainable one is unethical negligence.
+
+Speaker 2 (Deontological / Right to Explanation): Argues that decisions affecting human lives without transparent reasoning violate accountability 
+and trust—if an engineer cannot explain why a system failed, it should not be deployed.
+
+Speaker 3 (Engineering Compromise / Post-Hoc Auditing): Argues that full intrinsic interpretability isn't required 
+if we enforce strict external validation, sandbox stress-testing, and human-in-the-loop override protocols.

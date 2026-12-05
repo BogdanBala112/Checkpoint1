@@ -108,10 +108,15 @@ def load_markdown(path: Path) -> str:
 
 def load_pdf(path: Path) -> str:
     """
-    pdfplumber is preferred: it handles text-native PDFs cleanly and
-    extracts tables as structured text. PyMuPDF is the fallback for
-    PDFs where pdfplumber returns little or no content (e.g. scanned).
+    Three-stage PDF loading strategy:
+
+    1. pdfplumber  — preferred for text-native PDFs; handles tables cleanly.
+    2. PyMuPDF     — fallback for PDFs pdfplumber can't parse well.
+    3. OCR         — last resort for scanned PDFs (image-only, no text layer).
+                     Converts each page to an image, then runs Tesseract OCR.
+                     Requires: tesseract binary + poppler (brew install tesseract poppler)
     """
+    # Stage 1: pdfplumber
     try:
         with pdfplumber.open(path) as pdf:
             pages = [p.extract_text() or "" for p in pdf.pages]
@@ -121,11 +126,28 @@ def load_pdf(path: Path) -> str:
     except Exception:
         pass
 
-    # PyMuPDF fallback
-    doc = fitz.open(str(path))
-    text = "\n\n".join(page.get_text() for page in doc)
-    doc.close()
-    return text
+    # Stage 2: PyMuPDF
+    try:
+        doc = fitz.open(str(path))
+        text = "\n\n".join(page.get_text() for page in doc)
+        doc.close()
+        if len(text.strip()) > 100:
+            return text
+    except Exception:
+        pass
+
+    # Stage 3: OCR — scanned PDFs with no text layer
+    try:
+        import pytesseract
+        from pdf2image import convert_from_path
+
+        console.print(f"[dim]OCR fallback: {path.name}[/dim]")
+        images = convert_from_path(str(path), dpi=300)
+        ocr_pages = [pytesseract.image_to_string(img) for img in images]
+        return "\n\n".join(p for p in ocr_pages if p.strip())
+    except Exception as e:
+        console.print(f"[yellow]OCR failed for {path.name}: {e}[/yellow]")
+        return ""
 
 
 def load_html(path: Path) -> str:

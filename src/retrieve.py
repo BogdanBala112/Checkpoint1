@@ -274,7 +274,19 @@ def retrieve(
         key="source",
     )[:top_k]
 
-    return rerank(query, candidates, top_n=top_n)
+    reranked = rerank(query, candidates, top_n=top_n)
+
+    # Deduplicate by text content — same chunk can appear from both BM25
+    # and semantic search with slightly different metadata but identical text.
+    seen_texts: set[str] = set()
+    unique: list[dict] = []
+    for chunk in reranked:
+        text = chunk.get("text", "")
+        if text not in seen_texts:
+            seen_texts.add(text)
+            unique.append(chunk)
+
+    return unique
 
 
 # ── Debug helper ──────────────────────────────────────────────────────────────
